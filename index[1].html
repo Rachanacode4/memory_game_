@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A modern Memory Card Matching Game using Greek symbols. Solo or 2–4 players." />
+  <title>Pairs — Greek Memory Match</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg__blob bg__blob--a"></div>
+    <div class="bg__blob bg__blob--b"></div>
+    <div class="bg__blob bg__blob--c"></div>
+  </div>
+
+  <div class="app" id="app">
+    <header class="shell-header" aria-label="Header">
+      <button id="navBackBtn" class="icon-btn" type="button" hidden aria-label="Go back">
+        <span aria-hidden="true">←</span>
+      </button>
+
+      <div class="brand" aria-label="Brand">
+        <div class="brand__title">Pairs</div>
+        <div class="brand__subtitle">Greek Memory Match</div>
+      </div>
+
+      <div class="header-actions" aria-label="Header actions">
+        <button id="customGameBtn" class="pill" type="button">Custom game</button>
+      </div>
+    </header>
+
+    <main class="shell-main">
+      <!-- ======================
+           HOME (MODE SELECTION)
+           ====================== -->
+      <section id="viewHome" class="view view--home" aria-label="Mode selection">
+        <div class="hero">
+          <h1 class="hero__title">Memory match, redesigned.</h1>
+          <p class="hero__lead">Flip cards, find Greek symbol pairs, and keep your score above zero.</p>
+          <button id="homeMoreOptionsBtn" class="link-btn" type="button">More options</button>
+        </div>
+
+        <div class="mode-grid" aria-label="Game modes">
+          <article class="mode-card mode-card--solo">
+            <div class="mode-card__icon" aria-hidden="true">◎</div>
+            <h2 class="mode-card__title">Play Solo</h2>
+            <p class="mode-card__text">Play solo to improve your accuracy!</p>
+            <button class="btn btn--primary" type="button" data-mode="solo">Start solo game</button>
+          </article>
+
+          <article class="mode-card mode-card--any">
+            <div class="mode-card__icon" aria-hidden="true">⟡</div>
+            <h2 class="mode-card__title">Play with Anybody</h2>
+            <p class="mode-card__text">Somebody may be waiting for you to join right now!</p>
+            <button class="btn btn--primary" type="button" data-mode="anybody">Join random player</button>
+            <div class="mode-card__hint">UI demo only — no real matchmaking</div>
+          </article>
+
+          <article class="mode-card mode-card--friend">
+            <div class="mode-card__icon" aria-hidden="true">∞</div>
+            <h2 class="mode-card__title">Play with a Friend</h2>
+            <p class="mode-card__text">Simply send a link to your online friend to begin!</p>
+            <button class="btn btn--primary" type="button" data-mode="friend">Start 2-player game</button>
+          </article>
+
+          <article class="mode-card mode-card--local">
+            <div class="mode-card__icon" aria-hidden="true">⌂</div>
+            <h2 class="mode-card__title">Play Locally</h2>
+            <p class="mode-card__text">Play with your friend on the same device!</p>
+            <button class="btn btn--primary" type="button" data-mode="local">Start local game</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==========================
+           SETTINGS (CUSTOM GAME)
+           ========================== -->
+      <section id="viewSettings" class="view" hidden aria-label="Custom game settings">
+        <div class="panel">
+          <div class="panel__head">
+            <h2 id="settingsTitle" class="panel__title">Custom game</h2>
+            <p id="settingsSubtitle" class="panel__subtitle">Choose your grid and player count, then start.</p>
+          </div>
+
+          <div class="settings">
+            <div class="setting">
+              <div class="setting__label">Grid size</div>
+              <div id="gridSizeGroup" class="seg" role="radiogroup" aria-label="Grid size">
+                <button class="seg__btn" type="button" role="radio" aria-checked="true" data-value="4">4 × 4</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="6">6 × 6</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="8">8 × 8</button>
+              </div>
+            </div>
+
+            <div class="setting">
+              <div class="setting__label">Players</div>
+              <div id="playersGroup" class="seg" role="radiogroup" aria-label="Number of players">
+                <button class="seg__btn" type="button" role="radio" aria-checked="true" data-value="1">Player 1</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="2">Player 2</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="3">Player 3</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="4">Player 4</button>
+              </div>
+            </div>
+
+            <div class="setting">
+              <div class="setting__label">Visibility</div>
+              <div id="visibilityGroup" class="seg" role="radiogroup" aria-label="Visibility">
+                <button class="seg__btn" type="button" role="radio" aria-checked="true" data-value="public">Public</button>
+                <button class="seg__btn" type="button" role="radio" aria-checked="false" data-value="private">Private</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Friend mode: shareable link (dummy/local logic) -->
+          <div id="friendLinkBox" class="share" hidden>
+            <div class="share__title">Share link</div>
+            <div class="share__row">
+              <input id="shareLinkInput" class="share__input" type="text" readonly value="" aria-label="Shareable link" />
+              <button id="copyLinkBtn" class="btn" type="button">Copy</button>
+            </div>
+            <div id="shareLinkHint" class="share__hint">Anyone with this link will see the same settings.</div>
+          </div>
+
+          <!-- Anybody mode: UI only status -->
+          <div id="anybodyBox" class="info" hidden>
+            <div class="info__title">Matchmaking</div>
+            <div id="anybodyStatus" class="info__text">Searching for a random player… (demo)</div>
+          </div>
+
+          <div class="panel__actions">
+            <button id="startGameBtn" class="btn btn--primary" type="button">Start Game</button>
+            <button id="settingsHomeBtn" class="btn btn--ghost" type="button">Back to Home</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========
+           GAME
+           ========= -->
+      <section id="viewGame" class="view" hidden aria-label="Game">
+        <div class="gamebar">
+          <div class="chips" aria-label="Game info">
+            <span id="modeChip" class="chip">Solo</span>
+            <span id="gridChip" class="chip">4 × 4</span>
+            <span id="visChip" class="chip">Public</span>
+          </div>
+          <div class="gamebar__actions">
+            <button id="restartBtn" class="btn" type="button">Restart Game</button>
+            <button id="backHomeBtn" class="btn btn--ghost" type="button">Back to Home</button>
+          </div>
+        </div>
+
+        <div class="game">
+          <aside class="scores" aria-label="Score panel">
+            <div class="scores__title">Scores</div>
+            <div id="scoreList" class="score-list" aria-live="polite"></div>
+            <div class="scores__note">Wrong match: −4 points. Correct match: no change.</div>
+          </aside>
+
+          <section class="board" aria-label="Board">
+            <div id="grid" class="game-grid" role="grid" aria-label="Card grid" style="--cols: 4"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- End-game modal (shown on win / game over) -->
+    <div id="modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal__backdrop" data-close="true"></div>
+      <div class="modal__panel" role="document">
+        <h2 id="modalTitle" class="modal__title">You Won!</h2>
+        <p id="modalMessage" class="modal__message">Nice memory. Want to play again?</p>
+        <div class="modal__actions">
+          <button id="modalRestartBtn" class="btn btn--primary" type="button">Restart Game</button>
+          <button id="modalHomeBtn" class="btn btn--ghost" type="button">Back to Home</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
